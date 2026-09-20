@@ -20,8 +20,8 @@ Complete guide to setting up AeroVision for local development.
 ## 1. Clone the Repository
 
 ```bash
-git clone https://github.com/your-org/aero-vision.git
-cd aero-vision
+git clone https://github.com/aaryankasaudhan91-dev/Aero-Vision.git
+cd Aero-Vision
 ```
 
 ---

@@ -201,6 +201,32 @@ ML model versioning and AQI prediction storage tables.
 
 ---
 
+## 🛡️ Resilient Hybrid Database Architecture
+
+To ensure high availability, zero crashing during network failures, and smooth offline demonstrations, AeroVision implements a **dual-engine database architecture**:
+
+```mermaid
+graph TD
+    App[FastAPI Backend Services] --> Routing{Database Router}
+    Routing -->|Cloud Mode / Online| Supabase[(Supabase PostgreSQL + PostGIS)]
+    Routing -->|Network Failure / Offline| LocalDB[(Local SQLite aerovision.db)]
+    LocalDB --> Executor[LocalQueryExecutor Dynamic Schema]
+```
+
+### 1. Cloud Layer (Supabase PostgreSQL + PostGIS)
+- **Engine**: PostgreSQL 15+ with PostGIS extensions enabled.
+- **Connection**: Async client via `supabase-py` and direct SQL connection pooling.
+- **Spatial Indexing**: `geometry(Point, 4326)` for geospatial bounding-box queries (`ST_Contains`, `ST_DWithin`).
+- **Data Integrity**: Foreign key constraints between `cpcb_stations` and `cpcb_observations`.
+
+### 2. Local Engine Fallback (`aerovision.db` + `LocalQueryExecutor`)
+- **File**: `backend/aerovision.db` (embedded SQLite database).
+- **Automatic Fallback**: If `SUPABASE_URL` is unreachable or the network drops, backend services automatically route queries through `LocalQueryExecutor`.
+- **Dynamic Schema Migration**: Automatically detects and alters tables at runtime to add ML statistical columns (`centroid_lat`, `centroid_lon`, `max_hcho`, `z_score`, `p_value`, etc.) without requiring manual SQL migrations.
+- **Offline Parity**: Mirrors all core tables (`cpcb_stations`, `cpcb_observations`, `tropomi_products`, `fire_records`, `hcho_hotspots`, `reports`, `ai_insights`).
+
+---
+
 ## PostGIS Features
 
 - PostGIS extension enabled for spatial queries

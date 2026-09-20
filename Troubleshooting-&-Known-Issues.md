@@ -6,16 +6,20 @@ Common problems and solutions when running AeroVision.
 
 ## Backend Issues
 
-### Supabase Connection `ENOTFOUND`
+### Supabase Connection & Offline Fallback
 
-**Symptom:** Backend crashes on startup with `getaddrinfo ENOTFOUND` error.
+**Symptom:** Backend logs show Supabase network timeouts or `getaddrinfo ENOTFOUND`.
 
-**Cause:** Invalid `SUPABASE_URL` in `backend/.env`.
+**Resilient Fallback Behavior:**
+- AeroVision is designed with a **fail-safe Local SQLite engine (`LocalQueryExecutor`)**.
+- If `SUPABASE_URL` is unreachable or unconfigured, the backend automatically routes requests to `backend/aerovision.db`.
+- The application will **not** crash and continues serving cached CPCB observations, satellite products, and ML hotspot detections.
 
-**Solution:**
-1. Verify the URL includes `https://` prefix
-2. Confirm the URL matches your Supabase dashboard (Settings → API → Project URL)
-3. Check for typos — the format should be: `https://abcdefghijklmnop.supabase.co`
+**Cloud Reconnection Solution:**
+1. Verify the URL includes `https://` prefix.
+2. Confirm the URL matches your Supabase dashboard (Settings → API → Project URL).
+3. Check for typos — format: `https://<project-ref>.supabase.co`.
+4. Ensure your internet connection is active and can reach Supabase servers.
 
 ---
 

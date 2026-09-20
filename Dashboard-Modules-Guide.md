@@ -60,17 +60,29 @@ Real-time public health exposure risk scoring system. See [[Health Impact Early 
 
 ---
 
-## Module 4: 🔥 HCHO Hotspots
+## Module 4: 🔥 HCHO Hotspots & Real-Time Stream
 
-**Component:** `HchoDashboard.tsx` (9KB)
+**Component:** `HchoDashboard.tsx`
 
-TROPOMI satellite HCHO concentration anomaly clusters.
+TROPOMI satellite Formaldehyde (HCHO) concentration anomaly detection and live satellite streaming telemetry.
 
 **Features:**
-- Hotspot map with detection method overlay
-- Detection method selector (Percentile, DBSCAN, Getis-Ord Gi*, Moran's I)
-- Cluster statistics (mean/max HCHO, area, z-score, p-value)
-- Region-tagged hotspot list
+- **⚡ Real-Time Live Telemetry Engine (`/api/hcho/live`)**:
+  - Live satellite streaming switch connected to Sentinel-5P NRTI Level-3 telemetry.
+  - Configurable polling cadence (5s, 10s, 30s) with animated countdown timer and syncing indicators.
+  - "⚡ Live Today" preset button to instantly snap date range to current UTC satellite telemetry.
+- **📡 Live Telemetry Activity Feed Ticker**:
+  - Real-time scrolling event ticker surfacing newly captured satellite passes, statistical threshold breaches, and regional alerts.
+- **🏆 Ranked Active Hotspot Clusters Table**:
+  - Real-time sorting by peak column density ($10^{-4}\,\text{mol/m}^2$) and statistical significance ($Z$-score / $p$-value).
+  - Categorical classifications: *High Hotspot Cluster*, *Spatial Anomaly*, *Moderate Plume*, and *Low Background*.
+- **🔬 Statistical Detection Algorithms**:
+  - **DBSCAN**: Density-based spatial clustering of applications with noise.
+  - **Getis-Ord Gi\***: Identification of statistically significant hot and cold spots.
+  - **Moran's I**: Global and local spatial autocorrelation analysis.
+  - **Percentile Thresholding**: 95th/99th percentile extreme value isolation.
+- **🗺️ Integrated Spatial Visualizer**:
+  - Interactive India map with centroid markers, cluster boundary hulls, and toggle to the 3D WebGL atmospheric canvas.
 
 ---
 

@@ -114,21 +114,41 @@ server {
 
 ---
 
+## ☁️ Recommended Deployment Stack
+
+| Component | Recommended Platform | Why |
+|---|---|---|
+| **Frontend** | **Vercel** | Instant Git CI/CD, global edge CDN, zero-config for React 19 + Vite, automatic SSL certificates. |
+| **Backend** | **Render / Railway** | Native Python 3.11 container hosting, persistent background workers, seamless HTTPS URLs, environmental variable secrets. |
+| **Database** | **Supabase (PostgreSQL + PostGIS)** | Native spatial geometry types, indexed bounding-box filtering, free tier in Mumbai (`ap-south-1`). |
+| **Fallback DB**| **Embedded SQLite (`aerovision.db`)** | Bundled zero-config fallback ensuring backend operations never break even if cloud network drops. |
+
+### Supabase vs MongoDB for AeroVision
+
+When deploying AeroVision, **Supabase (PostgreSQL + PostGIS)** is strongly recommended over MongoDB:
+
+1. **PostGIS Geospatial Engine**: AeroVision relies heavily on spherical math (`ST_DWithin`, `ST_Contains`, bounding box queries across Indian states). PostGIS is the global scientific standard for geospatial GIS computations.
+2. **Relational Data Integrity**: Station metadata (`cpcb_stations`) strictly relates to time-series observations (`cpcb_observations`), ML model predictions, and spatial clusters. Foreign keys guarantee referential integrity.
+3. **Seamless Cloud Ecosystem**: Supabase provides automated REST APIs, row-level security (RLS), real-time websockets, and a web dashboard without database administration overhead.
+4. **Resilient Local Fallback**: AeroVision's Python query router transparently mirrors SQL queries into SQLite (`aerovision.db`), giving an identical SQL syntax experience locally and in the cloud.
+
+---
+
 ## Database (Supabase)
 
 ### Production Recommendations
 
 | Setting | Recommendation |
 |---|---|
-| Plan | Pro tier for production workloads |
-| Region | Mumbai (`ap-south-1`) for lowest latency |
+| Plan | Free tier for student demos / Pro tier for high-concurrency production |
+| Region | Mumbai (`ap-south-1`) for lowest latency across India |
 | PostGIS | Enable via SQL: `CREATE EXTENSION IF NOT EXISTS postgis;` |
-| Backups | Enable point-in-time recovery |
+| Backups | Enable daily automated backups |
 | RLS | Enable Row Level Security policies |
 
 ### Connection Pooling
 
-For high-traffic production use, enable Supabase connection pooling (Supavisor) and use the pooled connection string.
+For high-traffic production use, enable Supabase connection pooling (Supavisor) and use the pooled connection string (`port 6543`).
 
 ---
 
@@ -144,7 +164,7 @@ AeroVision uses **Loguru** for structured logging. Configure log levels via `APP
 
 Monitor `/api/health` endpoint:
 ```json
-{ "status": "healthy", "version": "1.2.0" }
+{ "status": "healthy", "version": "1.2.1" }
 ```
 
 Set up uptime monitoring (e.g., UptimeRobot, Better Uptime) to ping this endpoint.
@@ -158,7 +178,7 @@ The Axios interceptor automatically measures API round-trip time and displays it
 ## SSL/HTTPS
 
 - Frontend: Handled by hosting provider (Vercel, Netlify auto-issue SSL)
-- Backend: Use a reverse proxy (Nginx, Caddy) with Let's Encrypt certificates
+- Backend: Use a reverse proxy (Nginx, Caddy) or native HTTPS platform (Render/Railway)
 - Supabase: HTTPS by default
 
 ---

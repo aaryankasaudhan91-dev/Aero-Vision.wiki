@@ -1,6 +1,6 @@
 # 📡 API Reference
 
-Complete REST API documentation for all 17 AeroVision endpoints.
+Complete REST API documentation for all 18 AeroVision endpoints.
 
 **Base URL:** `http://localhost:8000/api`  
 **Swagger UI:** `http://localhost:8000/api/docs`  
@@ -16,7 +16,7 @@ Returns service health status.
 
 **Response:**
 ```json
-{ "status": "healthy", "version": "1.2.0" }
+{ "status": "healthy", "version": "1.2.1" }
 ```
 
 ---
@@ -70,6 +70,45 @@ HCHO hotspot overview with summary statistics.
 | Param | Type | Required | Description |
 |---|---|---|---|
 | `date` | string | No | Target date |
+
+### `GET /api/hcho/live`
+
+**Real-time streaming telemetry** from Sentinel-5P / TROPOMI NRTI Level-3 data stream, active hotspot cluster rankings, and live event ticker log.
+
+| Param | Type | Required | Description |
+|---|---|---|---|
+| `state` | string | No | Optional filter by Indian state |
+
+**Response:**
+```json
+{
+  "telemetry_source": "Sentinel-5P / TROPOMI (NRTI Level-3 Stream)",
+  "timestamp": "2026-09-20T09:30:00Z",
+  "date": "2026-09-20",
+  "national_mean_mol_m2": 0.000185,
+  "active_hotspots_count": 8,
+  "active_clusters": [
+    {
+      "cluster_id": 1,
+      "state": "Punjab",
+      "hcho_mol_m2": 0.000342,
+      "z_score": 3.82,
+      "p_value": 0.0001,
+      "classification": "High Hotspot Cluster",
+      "centroid_lat": 30.9010,
+      "centroid_lon": 75.8573
+    }
+  ],
+  "recent_activity": [
+    {
+      "timestamp": "15:02:10 UTC",
+      "badge": "CRITICAL",
+      "title": "Severe HCHO Anomaly Detected",
+      "detail": "Punjab agricultural belt: column density 3.42e-4 mol/m² (Z=3.82)"
+    }
+  ]
+}
+```
 
 ### `GET /api/hcho/hotspots`
 
